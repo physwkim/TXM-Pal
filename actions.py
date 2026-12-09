@@ -6,7 +6,6 @@ import numpy
 import tifffile
 
 from silx.gui import qt
-from silx.third_party.EdfFile import EdfFile
 from silx.io.nxdata import save_NXdata
 from silx.gui.plot.actions.io import SaveAction as _SaveAction
 from silx.gui.plot.actions.PlotAction import PlotAction
