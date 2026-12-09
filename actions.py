@@ -16,6 +16,12 @@ import matplotlib.pyplot as plt
 
 FACECOLOR = 'black'
 
+def _showError(parent, text):
+    # Exception text can carry file names; QMessageBox would render markup in it.
+    box = qt.QMessageBox(qt.QMessageBox.Critical, "Error", text, qt.QMessageBox.Ok, parent)
+    box.setTextFormat(qt.Qt.PlainText)
+    box.exec()
+
 class CopyAction(PlotAction):
     """QAction to copy :class: '.PlotWidget' content to clipboard.
     """
@@ -84,9 +90,7 @@ class CopyAction(PlotAction):
             image = qt.QImage.fromData(pngData, 'png')
             qt.QApplication.clipboard().setImage(image)
         except Exception as e:
-            qt.QMessageBox.critical(
-                self.plot, "Error",
-                "Failed to copy plot to clipboard: %s" % e)
+            _showError(self.plot, "Failed to copy plot to clipboard: %s" % e)
 
 
 class SaveAction(_SaveAction):
@@ -190,9 +194,7 @@ class SaveAction(_SaveAction):
                             pad_inches=0)
 
             except Exception as e:
-                qt.QMessageBox.critical(
-                    plot, "Error",
-                    "Failed to save image: %s" % e)
+                _showError(plot, "Failed to save image: %s" % e)
                 return False
 
             return True

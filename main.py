@@ -926,7 +926,7 @@ class Main(qt.QMainWindow):
         """Append to log widget"""
         time_string = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         text = f"[ {time_string} ] {text}"
-        _submit(self.logTextEdit.append, text)
+        _submit(self.logTextEdit.appendPlainText, text)
 
     def load_h5(self):
         """Load energy, projection, background, and absorbance images from h5 file"""

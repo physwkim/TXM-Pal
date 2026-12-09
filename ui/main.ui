@@ -2070,7 +2070,7 @@
             <number>0</number>
            </property>
            <item>
-            <widget class="QTextEdit" name="logTextEdit"/>
+            <widget class="QPlainTextEdit" name="logTextEdit"/>
            </item>
           </layout>
          </widget>
