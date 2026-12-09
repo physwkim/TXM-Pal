@@ -1,7 +1,12 @@
 # TXM-Pal
 ## TXM Analysis software
 
-### Installation
+### Download (Windows)
+A single-file build needs no Python: download `TXM-Pal-<version>.exe` from
+the [latest release](https://github.com/physwkim/TXM-Pal/releases/latest)
+and run it. The first start takes a while, as the file unpacks itself.
+
+### Installation from source
 1) download miniconda3
 2) Launch "Anaconda Prompt(miniconda3)" for windows
 3) Install git
@@ -15,11 +20,9 @@
     - conda env create -f ./env.yaml
 6) Activate environment
     - conda activate txm-pal
-6) Install rust library (On windows)
-    - cd wheels
-    - pip install TXM-Pal-core-0.1.6-cp312-none-win_amd64.whl
-    - cd ..
-11) Run main.py
+7) Install rust library (On windows)
+    - pip install https://github.com/physwkim/TXM-Pal-core/releases/download/v0.1.9/txm_pal_core-0.1.9-cp312-none-win_amd64.whl
+8) Run main.py
     - python main.py
 
 ### MCP
@@ -33,6 +36,10 @@ the result.
 Claude Code:
 
     claude mcp add txm-pal -- conda run --no-capture-output -n txm-pal python C:\codes\TXM-Pal\main.py --mcp
+
+With the downloaded exe, in place of the conda command:
+
+    claude mcp add txm-pal -- C:\path\to\TXM-Pal-<version>.exe --mcp
 
 The window opens with its citation agreement, which the agent shows the user
 before it presses Agree.
