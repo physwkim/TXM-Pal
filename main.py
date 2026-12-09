@@ -1,6 +1,11 @@
 import re
 import os
 import sys
+
+MCP = '--mcp' in sys.argv
+if MCP:
+    # First: it takes stdout for the protocol before another import prints.
+    import mcp_server
 from pathlib import Path
 import time
 from math import floor, ceil
@@ -1274,6 +1279,8 @@ if __name__ == '__main__':
     app = qt.QApplication(sys.argv)
     app.setStyle('fusion')
     app.installEventFilter(WheelFilter(app))
+    if MCP:
+        mcp_server.start(app)
 
     light_palette = qt.QPalette()
 

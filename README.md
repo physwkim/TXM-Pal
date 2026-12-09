@@ -22,6 +22,26 @@
 11) Run main.py
     - python main.py
 
+### MCP
+`python main.py --mcp` opens the same window and serves it as an MCP server
+over stdio: an agent operates it as its user does, and the user watches.
+`gui_controls` lists every control shown, `gui_set` edits one, `gui_click`
+presses a button or menu item, `gui_file_dialog` answers a file chooser,
+`gui_mouse` and `gui_key` draw and type, `gui_plot` and `gui_screenshot` read
+the result.
+
+Claude Code:
+
+    claude mcp add txm-pal -- conda run --no-capture-output -n txm-pal python C:\codes\TXM-Pal\main.py --mcp
+
+The window opens with its citation agreement, which the agent shows the user
+before it presses Agree.
+
+Tests (they open the window, so they need a display):
+
+    pip install pytest
+    python -m pytest tests
+
 ### Build library [Optional]
 1) Install rustup
     https://rustup.rs/#
