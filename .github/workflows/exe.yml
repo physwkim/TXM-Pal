@@ -1,0 +1,73 @@
+name: Windows exe
+
+# A tag vX.Y.Z builds TXM-Pal-vX.Y.Z.exe and attaches it to that release; a
+# manual run only builds it, as an artifact.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CORE_VERSION: "0.1.9" # the TXM-Pal-core release whose wheel the exe carries
+  PYINSTALLER_VERSION: "6.22.3"
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    permissions:
+      contents: write # the release and its asset
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12" # env.yaml
+
+      - name: Install what env.yaml pins
+        run: |
+          # Its pip section is the list; conda adds only numcodecs to it.
+          sed -n '/^  - pip:$/,$ s/^    - //p' env.yaml > requirements.txt
+          cat requirements.txt
+          python -m pip install -r requirements.txt numcodecs "pyinstaller==$PYINSTALLER_VERSION"
+
+      - name: Install the TXM-Pal-core wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$CORE_VERSION" --repo physwkim/TXM-Pal-core --pattern "*win_amd64.whl" --dir wheels
+          python -m pip install --no-deps --no-index --find-links wheels txm_pal_core
+
+      - name: Build
+        run: pyinstaller main.spec --noconfirm
+
+      - name: Start the exe
+        timeout-minutes: 5
+        run: python tests/smoke_exe.py dist/main.exe
+
+      - name: Name it
+        run: mv dist/main.exe "dist/TXM-Pal-${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}.exe"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exe-windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.exe --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.exe --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
